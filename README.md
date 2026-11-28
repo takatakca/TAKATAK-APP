@@ -3,7 +3,7 @@
 **App ID Clover (production) :** `F4TMP23FM7K5M`
 **Développeur :** TAKATAK (compte développeur Clover 9KJ25ATT15TTW)
 **État au portail :** brouillon (draft) — rien de soumis.
-**Dépôt :** ⚠️ AUCUN dépôt GitHub dédié — dossier local seulement (voir DEPLOY.md).
+**Dépôt :** takatakca/TAKATAK-APP — dépôt GitHub dédié, créé le 2026-10-29 (commit initial de 15 fichiers ; voir DEPLOY.md).
 
 ## Ce que fait l'app
 
