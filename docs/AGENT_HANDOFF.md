@@ -10,7 +10,7 @@ Branche de référence : main @ 13c4cc3d955b108a4dfa82611b5188b2fa1a002a
 - Dépôt public : https://github.com/takatakca/TAKATAK-APP
 - Aucune PR ouverte et aucune issue ouverte au début de cette reprise.
 - Dernier commit de main : 13c4cc3d955b108a4dfa82611b5188b2fa1a002a (merge de la PR #1, correction documentaire du 2026-11-28).
-- Application Clover : ID F4TMP23FM7K5M ; statut documenté au portail : brouillon.
+- Application Clover : ID F4TMP23FM7K5M. Statut portail CONTRADICTOIRE : README.md / config/app.config.json indiquent « draft »; une note Drive du 2026-11-13 (« Clover — JOURNAL — TWILO — M-21 M-22 », document 1uhhRRwR2xsjHI7fUSdJRDW4iW-NfY4Uh) affirme que les 11 fiches, TAKATAK incluse, ont été soumises le 2026-11-10 et étaient « SUBMITTED + PENDING review ». Aucun accès au portail Clover n'a permis de trancher : statut réel à vérifier dans le portail avant tout changement.
 - Le dépôt ne contient que le scaffold initial de 15 fichiers et des corrections documentaires. Aucun package.json, lockfile, configuration de build, interface de tableau de bord, schéma de base de données, migration ou workflow CI/CD n'est présent dans l'arbre actuel.
 - L'identité et les autorisations visées sont Merchant Read, Inventory Read, Orders Read et Payments Read. Garder le périmètre en lecture seule.
 
@@ -22,7 +22,7 @@ Branche de référence : main @ 13c4cc3d955b108a4dfa82611b5188b2fa1a002a
 4. `lib/clover/config.ts` lit les variables d'environnement, mais aucune persistance PostgreSQL, aucun chiffrement de jetons, aucune isolation client/marque et aucune migration ne sont fournis.
 5. L'arbre ne contient aucune interface utilisateur pour le tableau de bord, aucun manifeste de dépendances ou scripts de tests, ni pipeline CI.
 6. DEPLOY.md décrit encore des actions manuelles au portail : OAuth redirect URI, webhook URL/événements, plans et soumission. Rien ne prouve qu'elles sont faites.
-7. Le package de listing est un brouillon et contient des décisions non approuvées. La config propose Base 50 / Premium 100 / VIP 150 CAD; le package propose 49 CAD/mois par espace et indique que le prix n'est pas approuvé. Ne publier ni créer/modifier de prix sans décision explicite de Matt.
+7. Le package de listing est un brouillon de préparation et contient des décisions non approuvées. Le README/config proposent Base 50 / Premium 100 / VIP 150 CAD; le PACKAGE propose 49 CAD/mois par espace et indique que ce prix n'est pas approuvé. Une note Drive du 2026-11-13 confirme que les noms de plans Base/Premium/VIP à 50/100/150 CAD étaient la doctrine des fiches et affirme que les plans avaient été soumis. Ne modifier aucun prix ou plan sans vérifier le portail et obtenir la décision explicite de Matt.
 8. Le registre transmis indique que l'annonce publicitaire est en brouillon. Ne pas la publier ni l'envoyer.
 
 ## Règles d'exécution
@@ -48,6 +48,13 @@ Branche de référence : main @ 13c4cc3d955b108a4dfa82611b5188b2fa1a002a
 7. Ajouter migrations PostgreSQL, tests unitaires/intégration, contrôles de sécurité, build et CI.
 8. Déployer via Coolify seulement après préparation technique et avec les variables LIVE fournies par le propriétaire; vérifier le SHA servi, health, persistance après redémarrage et flux réels autorisés.
 9. Préparer captures, listing et conformité; obtenir les décisions de Matt; soumission uniquement après son oui explicite.
+
+## Écart Drive / GitHub à résoudre
+
+- Drive « 2026-11-13 — Clover — JOURNAL — TWILO — M-21 M-22 » indique 11/11 fiches SUBMITTED + PENDING review depuis le 2026-11-10 et classe TAKATAK comme scaffold, pas testable.
+- GitHub README et config disent encore portalStatus draft. Le PACKAGE du dépôt est un brouillon de préparation, et son statut n'est pas une preuve de statut portail.
+- Une note Drive du 2026-10-28 indique que TAKATAK-APP n'était pas créé à cette date; le dépôt a ensuite été créé et initialisé le 2026-10-29. Cet historique explique les anciens documents mais ne prouve pas l'état portail actuel.
+- Conclusion : ne pas modifier la fiche, les plans, le statut ou les annonces au portail avant lecture directe du compte Clover par le propriétaire ou accès autorisé.
 
 ## Preuves inspectées
 
