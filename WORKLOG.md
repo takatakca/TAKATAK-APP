@@ -19,3 +19,6 @@ Voir docs/AGENT_HANDOFF.md pour le diagnostic, les règles et le plan ordonné.
 
 ## 2026-12-07 — UPDATE
 2026-12-07 — Étape 2 partielle : package.json, tsconfig.json, app/layout.tsx, app/page.tsx et app/api/health/route.ts ajoutés sur PR #2 (dernier commit code 1b192192). Choix Next.js 16 / React 19 / Node >=22, cohérent avec les routes existantes. Page indique préparation; health 503 volontaire. Aucun lockfile ni build exécuté; prochaine étape npm install, lockfile, typecheck/build et CI. OAuth/webhooks restent incomplets, ne pas déployer. PostgreSQL/SMTP, Loi 25 et standards non validés. Aucun merge, déploiement ou courriel.
+
+## Étape 3 — UPDATE
+2026-12-07 — Étape 3 partielle : Node 22.16.0/npm 10.9.2 disponibles; terminal sans résolution DNS GitHub. Workflow .github/workflows/build.yml créé (2105f87), installation npm, typecheck, build, artefact lockfile, permissions lecture seule. Requêtes Actions push et pull_request sur ce SHA : aucun run retourné au moment du contrôle. Aucun lockfile commité ni compilation vérifiée. Reprendre en vérifiant Actions, récupérer le lockfile réel et le commiter, puis npm ci/build. Health 503 inchangé. Aucun merge, déploiement, courriel. Loi 25 et autres exigences restent à réaliser.
