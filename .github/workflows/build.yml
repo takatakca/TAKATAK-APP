@@ -41,3 +41,25 @@ jobs:
           done
           curl -fsS http://127.0.0.1:3000/ >/dev/null
           /tmp/takatak-browser/node_modules/.bin/playwright test tests/privacy.spec.mjs --workers=1
+  postgres:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: privacy_ci
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U postgres -d privacy_ci" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPASSWORD: ci-only
+      PGDATABASE: privacy_ci
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - run: psql -X -v ON_ERROR_STOP=1 -f db/migrations/001_privacy_requests.sql
+      - run: psql -X -v ON_ERROR_STOP=1 -f tests/privacy-rls.sql
