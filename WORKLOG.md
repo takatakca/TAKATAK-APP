@@ -37,3 +37,6 @@ Voir docs/AGENT_HANDOFF.md pour le diagnostic, les règles et le plan ordonné.
 
 ## Loi 25 — UPDATE
 2026-12-07 13:49 EST — FR/EN/ES relus, Pierre Lévesque confirmé, ES 94482048. Shell global créé 7c9343f2, layout 2d0916d2 : politiques en texte brut, sélecteur sticky, navigator.languages, localStorage, refus/retrait local. Aucun tracker activé; acceptation facultative non proposée tant que finalités/fournisseurs non validés. CI et tests navigateur non certifiés; droits PostgreSQL/SMTP, traduction du parcours, popup et aide restent à faire. Politiques brouillons, health 503 conservé, aucun merge/déploiement/courriel. Reprendre CI et tests puis consentement granulaire et droits.
+
+## CI — UPDATE
+2026-12-07 14:23 EST — CI 47895198719 job 146895757753 success (installation, artefact, typecheck, build); tête PR #2 brouillon efb8bad2, CI 47895251256 success également. Arbre récursif vérifié : aucun schéma/migration PostgreSQL, aucun registre de droits, aucun module SMTP ou auth applicative. Tests navigateur non exécutés; consentement granulaire absent, refus local seulement. Prochaine étape ajouter tests navigateur CI et mécanismes droits/auth/SMTP, puis traductions, popup et aide. Aucun merge, déploiement ou courriel.
