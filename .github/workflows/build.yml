@@ -23,5 +23,12 @@ jobs:
           name: npm-lockfile
           path: package-lock.json
           if-no-files-found: error
+      - name: Export lockfile for repository commit
+        if: github.event_name == 'push' && github.ref == 'refs/heads/codex/takatak-app-live-audit-2026-12-05'
+        run: |
+          echo LOCKFILE_BEGIN
+          base64 -w 0 package-lock.json
+          echo
+          echo LOCKFILE_END
       - run: npm run typecheck
       - run: npm run build
