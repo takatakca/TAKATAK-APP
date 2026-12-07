@@ -22,3 +22,6 @@ Voir docs/AGENT_HANDOFF.md pour le diagnostic, les règles et le plan ordonné.
 
 ## Étape 3 — UPDATE
 2026-12-07 — Étape 3 partielle : Node 22.16.0/npm 10.9.2 disponibles; terminal sans résolution DNS GitHub. Workflow .github/workflows/build.yml créé (2105f87), installation npm, typecheck, build, artefact lockfile, permissions lecture seule. Requêtes Actions push et pull_request sur ce SHA : aucun run retourné au moment du contrôle. Aucun lockfile commité ni compilation vérifiée. Reprendre en vérifiant Actions, récupérer le lockfile réel et le commiter, puis npm ci/build. Health 503 inchangé. Aucun merge, déploiement, courriel. Loi 25 et autres exigences restent à réaliser.
+
+## Étape 3 — correction CI
+2026-12-07 04:01 EST — CI ffbac305 PR run 47782266528, push 47782259288 : failure. Job 146503838458 : Node 22.23.5/npm 10.9.9, installation réussie (32 packages), typecheck échoué sur 12 erreurs de déclarations Next dans node_modules (webpack, react-server-dom-webpack, superstruct, URLPattern), build et upload ignorés. Correctif skipLibCheck=true avec strict maintenu (e659810); upload lockfile déplacé avant typecheck/build (1e77da2). Aucun run encore retourné pour 1e77da2. Prochaine étape récupérer artefact npm-lockfile, commiter le vrai lockfile, vérifier npm ci/typecheck/build. Aucun merge, déploiement, courriel; health 503 et Loi 25 non modifiés.
