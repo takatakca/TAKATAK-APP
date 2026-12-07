@@ -18,10 +18,10 @@ jobs:
       - name: Install dependencies
         run: |
           if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
-      - run: npm run typecheck
-      - run: npm run build
       - uses: actions/upload-artifact@v4
         with:
           name: npm-lockfile
           path: package-lock.json
           if-no-files-found: error
+      - run: npm run typecheck
+      - run: npm run build
