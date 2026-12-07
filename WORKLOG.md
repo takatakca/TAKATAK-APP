@@ -58,3 +58,6 @@ Voir docs/AGENT_HANDOFF.md pour le diagnostic, les règles et le plan ordonné.
 
 ## Proposition contrat maître
 2026-12-07 17:17 EST — CI tête 88eba6ee push 47927537055 et PR 47927551208 success. Proposition contrat maître docs/TAKATAK_AUTH_CONTRACT_PROPOSAL.md commit 2f3a571 : scope dédié, clé serveur distincte, appartenance tenant vérifiée par maître, session révocable, contexte transactionnel. Proposition non active, endpoint membership non convenu; aucun code auth ou SMTP implémenté. Prochaine étape coordonner contrat maître, implémenter contexte et outbox retry avec tests. Aucun merge, déploiement, migration production ou courriel.
+
+## Fondation scope maître
+2026-12-07 18:26 EST — Drive lecture rétablie; comparaison branche recherche Clover avec 53fef8c6: ahead 0, behind 1500, files []. Maître docs continuité et board consultés; directive 12 nov email code/Google seulement, pas réactivation OTP téléphone. CLAIM board 7499409057. Branche maître feat/takatak-app-auth-scope-20261207 créée depuis 53fef8c6, commit 5902c741 ajoute scope takatak-app et variable dédiée sans autoriser aucune route. Tests et CI non exécutés, membership/session/context/SMTP non implémentés. Prochaine étape tests régression scope, contrat membership via identité maître et email/Google, puis contexte et SMTP. Aucun merge/deploy/migration/courriel.
