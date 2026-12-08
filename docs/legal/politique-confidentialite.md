@@ -11,7 +11,7 @@
 TAKATAK est exploité par **[ENTITÉ LÉGALE À CONFIRMER]**, situé à **[ADRESSE À CONFIRMER]**, Montréal, Québec, Canada (« nous »).
 
 Contact vie privée et assistance : **takatak.ca@gmail.com** · **+1 450-999-4999**  
-Responsable de la protection des renseignements personnels : **[NOM ET TITRE À CONFIRMER]**.
+Responsable de la protection des renseignements personnels : **Pierre Lévesque**.
 
 ## 2. Rôles
 

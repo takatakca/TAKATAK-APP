@@ -1,0 +1,65 @@
+name: Build
+on:
+  pull_request:
+  push:
+    branches:
+      - codex/takatak-app-live-audit-2026-12-05
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-lockfile
+          path: package-lock.json
+          if-no-files-found: error
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Install browser test runner
+        run: npm install --prefix /tmp/takatak-browser --no-save --package-lock=false @playwright/test@1.56.1
+      - run: ln -s /tmp/takatak-browser/node_modules/@playwright node_modules/@playwright
+      - run: /tmp/takatak-browser/node_modules/.bin/playwright install --with-deps chromium
+      - name: Browser tests
+        run: |
+          npm run start -- --hostname 127.0.0.1 > /tmp/takatak-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3000/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:3000/ >/dev/null
+          /tmp/takatak-browser/node_modules/.bin/playwright test tests/privacy.spec.mjs --workers=1
+  postgres:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: privacy_ci
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U postgres -d privacy_ci" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPASSWORD: ci-only
+      PGDATABASE: privacy_ci
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - run: psql -X -v ON_ERROR_STOP=1 -f db/migrations/001_privacy_requests.sql
+      - run: psql -X -v ON_ERROR_STOP=1 -f tests/privacy-rls.sql
