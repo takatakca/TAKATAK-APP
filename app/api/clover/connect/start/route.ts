@@ -1,25 +1,41 @@
 import { NextResponse } from 'next/server';
-import { cloverConfig, cloverConfigured } from '@/lib/clover/config';
+import { cookies } from 'next/headers';
+import { cloverConfig, cloverConfigError, cloverConfigured } from '@/lib/clover/config';
+import { buildAuthorizeUrl } from '@/lib/clover/oauth';
+import { encryptSecret, pkcePair, randomToken, sha256 } from '@/lib/crypto';
+import { dbConfigured, query } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 
+export const OAUTH_NONCE_COOKIE = 'takatak_oauth';
+
 // « Connecter un marchand Clover » → page d'approbation Clover de l'app
-// « TAKATAK » → retour au callback. Modèle : Food Hub
-// (app/api/foodhub/clover-connect/start/route.ts). OAuth Clover v2.
-// TODO: ajouter PKCE (code_verifier/code_challenge) comme les packages le prescrivent,
-// et restreindre ce point d'entrée aux rôles autorisés de l'app.
+// « TAKATAK » → retour au callback. OAuth Clover v2 (LIVE).
+// L'état est à usage unique, expire en 10 min et est lié à ce navigateur par un
+// témoin HttpOnly (nonce) : un callback venant d'un autre navigateur est refusé.
+// PKCE ajouté si CLOVER_OAUTH_PKCE=true. Aucune permission d'écriture demandée.
 export async function GET() {
-  if (!cloverConfigured()) {
+  if (!cloverConfigured() || !dbConfigured()) {
     return NextResponse.json(
-      { ok: false, error: 'CLOVER_CLIENT_ID / CLOVER_CLIENT_SECRET manquants (voir DEPLOY.md)' },
-      { status: 500 },
+      { ok: false, error: cloverConfigError() ?? 'CLOVER_CLIENT_SECRET / DATABASE_URL manquants (voir DEPLOY.md)' },
+      { status: 503 },
     );
   }
-  const redirectUri = `${cloverConfig.appBaseUrl}/api/clover/connect/callback`;
-  const state = crypto.randomUUID(); // TODO: lier l'état à la session de l'utilisateur
-  const url = new URL('https://www.clover.com/oauth/v2/authorize');
-  url.searchParams.set('client_id', cloverConfig.clientId);
-  url.searchParams.set('redirect_uri', redirectUri);
-  url.searchParams.set('state', state);
-  return NextResponse.redirect(url);
+  const state = randomToken(24);
+  const nonce = randomToken(24);
+  const pkce = cloverConfig.pkce ? pkcePair() : null;
+  await query(
+    `INSERT INTO oauth_states (state_hash, nonce_hash, code_verifier_enc, expires_at)
+     VALUES ($1, $2, $3, now() + interval '10 minutes')`,
+    [sha256(state), sha256(nonce), pkce ? encryptSecret(pkce.verifier) : null],
+  );
+  const jar = await cookies();
+  jar.set(OAUTH_NONCE_COOKIE, nonce, {
+    httpOnly: true,
+    secure: cloverConfig.appBaseUrl.startsWith('https://'),
+    sameSite: 'lax',
+    path: '/api/clover/connect',
+    maxAge: 600,
+  });
+  return NextResponse.redirect(buildAuthorizeUrl(state, pkce?.challenge));
 }
