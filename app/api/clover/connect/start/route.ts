@@ -1,13 +1,11 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-import { cloverConfig, cloverConfigError, cloverConfigured } from '@/lib/clover/config';
+import { cloverConfig, cloverConfigError, cloverConfigured, OAUTH_NONCE_COOKIE } from '@/lib/clover/config';
 import { buildAuthorizeUrl } from '@/lib/clover/oauth';
 import { encryptSecret, pkcePair, randomToken, sha256 } from '@/lib/crypto';
 import { dbConfigured, query } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
-
-export const OAUTH_NONCE_COOKIE = 'takatak_oauth';
 
 // « Connecter un marchand Clover » → page d'approbation Clover de l'app
 // « TAKATAK » → retour au callback. OAuth Clover v2 (LIVE).
