@@ -19,6 +19,9 @@ export const cloverConfig = {
   pkce: process.env.CLOVER_OAUTH_PKCE === 'true',
 };
 
+/** Témoin HttpOnly liant l'état OAuth au navigateur qui a lancé la connexion. */
+export const OAUTH_NONCE_COOKIE = 'takatak_oauth';
+
 const LIVE_API_HOSTS = new Set(['api.clover.com', 'api.eu.clover.com', 'api.la.clover.com']);
 const LIVE_AUTH_HOSTS = new Set(['www.clover.com', 'www.eu.clover.com', 'www.la.clover.com']);
 

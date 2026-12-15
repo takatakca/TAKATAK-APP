@@ -4,6 +4,7 @@ import { dbConfigured, query } from '@/lib/db';
 import { CloverReader } from '@/lib/clover/api';
 import { fullSync, retentionPurge, syncEvent } from '@/lib/clover/sync';
 import { MerchantNeedsReconnect } from '@/lib/clover/tokens';
+import { drainMail } from '@/lib/mail';
 import type { CloverEvent } from '@/lib/clover/webhook';
 
 export type JobKind = 'full_sync' | 'object_sync' | 'retention_purge';
@@ -93,6 +94,7 @@ export function startWorker(): void {
     busy = true;
     try {
       for (let i = 0; i < 20 && (await workOnce()); i++);
+      await drainMail(10);
     } catch (err) {
       console.error('[worker]', err instanceof Error ? err.message : err);
     } finally {
