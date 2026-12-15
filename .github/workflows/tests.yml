@@ -1,0 +1,44 @@
+name: Tests
+# Tests unitaires + PostgreSQL 16 réel (vitest). Nouveau fichier : build.yml
+# (compilation + navigateur + RLS 001) reste inchangé.
+on:
+  pull_request:
+  push:
+    branches:
+      - 'claude/**'
+      - codex/takatak-app-live-audit-2026-12-05
+permissions:
+  contents: read
+jobs:
+  vitest-postgres:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: takatak_ci
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U postgres -d takatak_ci" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:ci-only@127.0.0.1:5432/takatak_ci
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPASSWORD: ci-only
+      PGDATABASE: takatak_ci
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - name: Migrations 001 → 003 (deux passes, la seconde ne doit rien appliquer)
+        run: npm run db:migrate && npm run db:migrate
+      - run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: RLS de 001 toujours valide après 002 et 003
+        run: psql -X -v ON_ERROR_STOP=1 -f tests/privacy-rls.sql
+      - name: Tests unitaires et PostgreSQL
+        run: npm test
