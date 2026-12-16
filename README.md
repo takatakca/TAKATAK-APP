@@ -25,11 +25,13 @@ Merchant R · Inventory R · Orders R · Payments R (tout en lecture)
 
 ## Structure
 
-- `docs/listing/` — fiche marketplace (description FR/EN) et textes légaux, depuis le package de soumission local (`~/workspace/clover-apps/`)
-- `app/api/clover/` — points d'entrée webhook + OAuth (scaffold, même patron que Food Hub)
-- `lib/clover/config.ts` — configuration par variables d'environnement (aucun secret dans le code)
-- `config/app.config.json` — identité de l'app et paliers
-- `DEPLOY.md` — ce qui reste à faire, étape par étape, pour la vague portail
+- `app/` — pages FR/EN/ES (accueil, tableau de bord, portefeuille, admin, droits Loi 25) et routes API (`api/clover/connect/*` OAuth v2, `api/clover/webhooks`, `api/health`, inscription, droits)
+- `lib/` — Clover (OAuth, synchro en lecture seule), chiffrement AES-256-GCM, sessions, file de travail PostgreSQL, outbox SMTP, métriques
+- `db/migrations/` — schéma PostgreSQL 16 (001 droits Loi 25 avec RLS, 002 Clover, 003 outbox SMTP), appliqué par `scripts/migrate.mjs`
+- `tests/` — unitaires et PostgreSQL (`npm test`), navigateur (`tests/privacy.spec.mjs`), RLS (`tests/privacy-rls.sql`)
+- `Dockerfile` — image de production (migrations au démarrage, utilisateur non root)
+- `config/app.config.json` — identité de l'app, paliers, variables
+- `DEPLOY.md` — étapes exactes restantes pour la mise en ligne (Coolify, Clover, SMTP) et vérification
 
 ## Le système unique TAKATAK
 

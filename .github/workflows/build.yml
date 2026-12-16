@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - codex/takatak-app-live-audit-2026-12-05
+      - 'claude/**'
 permissions:
   contents: read
 jobs:
