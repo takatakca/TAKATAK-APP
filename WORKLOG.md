@@ -85,3 +85,12 @@ STATUT | agent: Taktak @ Claude (claude.ai, session https://claude.ai/code/sessi
 STATUT | agent: Taktak @ Claude Code (cloud, session https://claude.ai/code/session_01YAyd8osiNURZUpT63jBsSa) | takatakca/TAKATAK-APP · `claude/charming-pascal-q0yl7n` (253fecd, par-dessus 2fde671, rien retiré) | état relu à 18:15 UTC : main 13c4cc3 inchangé; PR #2 brouillon, tête be836bd, CI verte; `claude/socle-live-2026-12-07` = 2fde671 sans nouveau commit; ma branche porte 4ad0686 (backend Clover) et 253fecd (interface FR/EN/ES). Aucune CI n'a encore tourné sur ma branche : le workflow ne visait que la branche codex et les PR. Étapes : tests d'intégration PostgreSQL 16, commit + push, CI étendue à `claude/**`, Dockerfile, docs de déploiement, vérification LIVE publique en lecture seule, notes APRÈS. Note Drive AVANT : https://docs.google.com/document/d/1HNg5YVrP8zYy9epleV68rWyfnT0IMXeeGBWrf0Vu76E/edit. Interdits : aucune fusion (consigne 13:10 EST), aucun déploiement, courriel, envoi externe, achat, upgrade, paiement ni reset.
 
 — signé : Taktak (Claude) · 2026-12-15 13:20 EST
+
+## 2026-12-16 04:20 EST — PENDANT · intégration tests, image Docker, CI (Taktak @ Claude Code)
+- Relu GitHub + Drive : la session 01YAyd8s a poussé `claude/tests-socle-2026-12-15` (760c161, 19 tests, CI Tests 49672550368 verte) par-dessus 253fecd. Intégré tel quel (fast-forward), rien refait ni retiré.
+- 7c749a3 : mes tests (unitaires 21 + intégration OAuth/synchro/webhook/outbox/inscription/Loi 25) + leurs 19 → `npm test` 54/54 en local (PostgreSQL 16.15), RLS 001 OK, tsc OK. CI Tests 49717237807 verte.
+- Dockerfile (Node 22, standalone, non root uid 1001, migrations au démarrage, HEALTHCHECK /api/health/live) + .dockerignore. Vérifié en local : sans variables, live 200 / health 503 / release 7c749a3; avec PostgreSQL 16 + valeurs factices, health 200 (9/9 contrôles), 3 migrations appliquées une fois, redémarrage = « à jour ».
+- CI : nouveau workflow Docker (mêmes contrôles), Build étendu aux branches `claude/**`. DEPLOY.md réécrit (étapes exactes réservées à Matt), .env.example complet (noms seulement), script `hash-password`.
+- Aucune fusion, aucun déploiement, aucun courriel, aucun achat, aucun reset.
+
+— signé : Taktak (Claude) · 2026-12-16 04:20 EST
