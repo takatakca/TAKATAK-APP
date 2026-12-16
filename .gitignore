@@ -8,3 +8,4 @@ tsconfig.tsbuildinfo
 test-results/
 playwright-report/
 coverage/
+next-env.d.ts
