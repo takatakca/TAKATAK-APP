@@ -11,7 +11,7 @@
 TAKATAK is operated by **[LEGAL ENTITY TO BE CONFIRMED]**, located at **[ADDRESS TO BE CONFIRMED]**, Montréal, Québec, Canada (“we”, “us”).
 
 Privacy and support contact: **takatak.ca@gmail.com** · **+1 450-999-4999**  
-Privacy officer: **[NAME AND TITLE TO BE CONFIRMED]**.
+Privacy officer: **Pierre Lévesque**.
 
 ## 2. Roles
 
