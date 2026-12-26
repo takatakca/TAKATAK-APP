@@ -237,10 +237,18 @@ describe.skipIf(!hasDb)('intégration PostgreSQL', () => {
     };
     const jsonReq = (path: string, body: unknown, origin = BASE) =>
       new NextRequest(`${BASE}${path}`, { method: 'POST', headers: { 'content-type': 'application/json', origin, 'x-forwarded-for': '203.0.113.7' }, body: JSON.stringify(body) });
+    const tokenOf = (link: string) => new URL(link).searchParams.get('token') ?? '';
+    /** Ce qu'envoie le bouton de la page : un formulaire POST avec le jeton du lien. */
+    const button = (link: string, origin = BASE) =>
+      new NextRequest(link.split('?')[0], {
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded', origin },
+        body: new URLSearchParams({ token: tokenOf(link) }).toString(),
+      });
 
     it('inscription : consentement exigé, origine vérifiée, double confirmation', async () => {
       const { POST } = await import('@/app/api/subscribe/route');
-      const { GET } = await import('@/app/api/subscribe/confirm/route');
+      const { GET, POST: confirm } = await import('@/app/api/subscribe/confirm/route');
       expect((await POST(jsonReq('/api/subscribe', { email: 'Ana@Example.test', consent: false, lang: 'es' }))).status).toBe(400);
       expect((await POST(jsonReq('/api/subscribe', { email: 'ana@example.test', consent: true }, 'https://evil.example'))).status).toBe(403);
       const ok = await POST(jsonReq('/api/subscribe', { email: 'Ana@Example.test', name: 'Ana', consent: true, lang: 'es' }));
@@ -252,24 +260,44 @@ describe.skipIf(!hasDb)('intégration PostgreSQL', () => {
       expect(mail.subject).toContain('Confirme su suscripción');
       const link = mail.text.match(/https:\/\/\S+\/api\/subscribe\/confirm\?token=\S+/)?.[0];
       expect(link).toBeTruthy();
-      const res = await GET(new NextRequest(link as string));
+      const confirmedAt = async () => (await query(`SELECT confirmed_at FROM subscribers WHERE email = 'ana@example.test'`)).rows[0].confirmed_at;
+      // Ouvrir le lien (personne ou antivirus qui le pré-charge) ne confirme rien : il mène à la page.
+      for (let i = 0; i < 2; i++) {
+        const shown = await GET(new NextRequest(link as string));
+        expect(shown.status).toBe(303);
+        expect(shown.headers.get('location')).toBe(`${BASE}/subscribe/confirm?token=${tokenOf(link as string)}`);
+      }
+      expect(await confirmedAt()).toBeNull();
+      expect((await confirm(button(link as string, 'https://evil.example'))).status).toBe(403);
+      expect(await confirmedAt()).toBeNull();
+      const res = await confirm(button(link as string));
+      expect(res.status).toBe(303);
       expect(res.headers.get('location')).toBe(`${BASE}/?subscribed=1`);
-      expect((await query(`SELECT confirmed_at FROM subscribers WHERE email = 'ana@example.test'`)).rows[0].confirmed_at).not.toBeNull();
-      const replay = await GET(new NextRequest(link as string));
+      expect(await confirmedAt()).not.toBeNull();
+      const replay = await confirm(button(link as string));
       expect(replay.headers.get('location')).toBe(`${BASE}/?subscribed=0`);
     });
 
     it('demande de retrait vérifiée : registre sous RLS, retrait immédiat, responsable avisé', async () => {
       const { POST } = await import('@/app/api/privacy/request/route');
-      const { GET } = await import('@/app/api/privacy/verify/route');
+      const { GET, POST: verify } = await import('@/app/api/privacy/verify/route');
       expect((await POST(jsonReq('/api/privacy/request', { email: 'ana@example.test', kind: 'piratage' }))).status).toBe(400);
       expect((await POST(jsonReq('/api/privacy/request', { email: 'ana@example.test', kind: 'withdrawal', details: 'Plus de courriels', lang: 'fr' }))).status).toBe(200);
       const mail = await lastMail();
       expect(mail.subject).toContain('Vérifiez votre demande');
       const link = mail.text.match(/https:\/\/\S+\/api\/privacy\/verify\?token=\S+/)?.[0] as string;
-      const res = await GET(new NextRequest(link));
-      expect(res.headers.get('location')).toBe(`${BASE}/privacy?verified=1`);
       const subject = keyedHash('email:ana@example.test');
+      const registered = async () => (await query(`SELECT count(*)::int AS n FROM privacy_requests WHERE subject_id = $1`, [subject])).rows[0].n;
+      // Le GET du lien n'enregistre rien et ne retire rien.
+      const shown = await GET(new NextRequest(link));
+      expect(shown.status).toBe(303);
+      expect(shown.headers.get('location')).toBe(`${BASE}/privacy/verify?token=${tokenOf(link)}`);
+      expect(await registered()).toBe(0);
+      expect((await query(`SELECT marketing_consent FROM subscribers WHERE email = 'ana@example.test'`)).rows[0].marketing_consent).toBe(true);
+      expect((await verify(button(link, 'https://evil.example'))).status).toBe(403);
+      expect(await registered()).toBe(0);
+      const res = await verify(button(link));
+      expect(res.headers.get('location')).toBe(`${BASE}/privacy?verified=1`);
       const reqRow = (await query(`SELECT kind, status FROM privacy_requests WHERE tenant_id = 'takatak' AND subject_id = $1`, [subject])).rows[0];
       expect(reqRow).toEqual({ kind: 'withdrawal', status: 'pending' });
       const sub = (await query(`SELECT marketing_consent, withdrawn_at FROM subscribers WHERE email = 'ana@example.test'`)).rows[0];
@@ -277,18 +305,19 @@ describe.skipIf(!hasDb)('intégration PostgreSQL', () => {
       expect(sub.withdrawn_at).not.toBeNull();
       const officer = await lastMail();
       expect(officer.subject).toContain('Demande Loi 25 vérifiée — withdrawal');
-      expect((await GET(new NextRequest(link))).headers.get('location')).toBe(`${BASE}/privacy?verified=0`);
+      expect((await verify(button(link))).headers.get('location')).toBe(`${BASE}/privacy?verified=0`);
+      expect(await registered()).toBe(1);
     });
 
     it('un lien de vérification expiré est refusé', async () => {
-      const { GET } = await import('@/app/api/privacy/verify/route');
+      const { POST: verify } = await import('@/app/api/privacy/verify/route');
       const token = randomToken(32);
       await query(
         `INSERT INTO privacy_verifications (request_id, tenant_id, subject_id, email, kind, token_hash, expires_at)
          VALUES (gen_random_uuid(), 'takatak', 'sujet', 'x@example.test', 'access', $1, now() - interval '1 minute')`,
         [sha256(token)],
       );
-      const res = await GET(new NextRequest(`${BASE}/api/privacy/verify?token=${token}`));
+      const res = await verify(button(`${BASE}/api/privacy/verify?token=${token}`));
       expect(res.headers.get('location')).toBe(`${BASE}/privacy?verified=0`);
     });
   });

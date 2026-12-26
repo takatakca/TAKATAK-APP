@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dictionaries, isLang, langFromAccept, LANGS, money } from '@/lib/i18n';
+import { dictionaries, isLang, langFromAccept, LANGS, money, percent } from '@/lib/i18n';
 
 describe('i18n', () => {
   it('a toutes les clés, non vides, dans les trois langues', () => {
@@ -26,5 +26,10 @@ describe('i18n', () => {
   it('formate les montants en dollars canadiens', () => {
     expect(money(123456, 'en')).toContain('1,234.56');
     expect(money(123456, 'fr')).toMatch(/1\s?234,56/);
+  });
+  it('formate les variations selon la langue (virgule en français)', () => {
+    expect(percent(17.2, 'fr')).toMatch(/^\+17,2\s%$/);
+    expect(percent(-11.5, 'en')).toBe('-11.5%');
+    expect(percent(0, 'en')).toBe('0%');
   });
 });

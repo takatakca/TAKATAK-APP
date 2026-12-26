@@ -8,7 +8,7 @@ const DELAY_MS = 25_000;
 const SNOOZE_MS = 30 * 86_400_000;
 
 // Inscription non bloquante : jamais aux membres (témoin takatak_member), jamais dans
-// le tableau de bord ni l'admin, après 25 s de lecture, et pas de nouveau pendant 30 jours
+// le tableau de bord, l'admin ni les pages de confirmation, après 25 s de lecture, et pas de nouveau pendant 30 jours
 // après « Plus tard ». Case de consentement décochée par défaut, double confirmation.
 export default function SignupPopup({ lang }: { lang: Lang }) {
   const path = usePathname();
@@ -17,7 +17,7 @@ export default function SignupPopup({ lang }: { lang: Lang }) {
   const d = t(lang);
 
   useEffect(() => {
-    if (path.startsWith('/dashboard') || path.startsWith('/admin')) return;
+    if (['/dashboard', '/admin', '/subscribe', '/privacy/verify'].some((p) => path.startsWith(p))) return;
     if (document.cookie.split('; ').some((c) => c.startsWith('takatak_member='))) return;
     try {
       const v = localStorage.getItem(KEY);
