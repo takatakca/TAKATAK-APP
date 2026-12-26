@@ -48,7 +48,7 @@ export default async function MerchantDashboard({ params }: { params: Promise<{ 
         <div className="card">
           <h3>{d.sales30}</h3>
           <p className="kpi">{money(sum.salesCur, lang, cur)}</p>
-          <Change value={sum.salesChange} d={d} />
+          <Change value={sum.salesChange} d={d} lang={lang} />
         </div>
         <div className="card">
           <h3>{d.orders30}</h3>

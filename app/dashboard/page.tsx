@@ -29,10 +29,10 @@ export default async function Portfolio() {
       </div>
       {!rows.length && <p className="notice warn">{d.noMerchant}</p>}
       <div className="scroll">
-        <table className="table">
+        <table className="table stack">
           <thead>
             <tr>
-              <th>{d.dashboard}</th>
+              <th>{d.merchant}</th>
               <th>{d.sales30}</th>
               <th>{d.orders30}</th>
               <th>{d.alerts}</th>
@@ -46,15 +46,15 @@ export default async function Portfolio() {
                   <a href={`/dashboard/${m.merchant_id}`}>{m.name ?? m.merchant_id}</a>
                   <div className="muted">{m.city ?? ''}</div>
                 </td>
-                <td>
+                <td data-label={d.sales30}>
                   {money(sum.salesCur, lang, m.currency)}
                   <div>
-                    <Change value={sum.salesChange} d={d} />
+                    <Change value={sum.salesChange} d={d} lang={lang} />
                   </div>
                 </td>
-                <td>{sum.ordersCur}</td>
-                <td>{merchantAlerts(m).map((k) => d[k]).join(' · ') || '—'}</td>
-                <td>{when(m.last_sync_at, lang, m.timezone)}</td>
+                <td data-label={d.orders30}>{sum.ordersCur}</td>
+                <td data-label={d.alerts}>{merchantAlerts(m).map((k) => d[k]).join(' · ') || '—'}</td>
+                <td data-label={d.lastSync}>{when(m.last_sync_at, lang, m.timezone)}</td>
               </tr>
             ))}
           </tbody>

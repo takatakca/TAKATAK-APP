@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import { RIGHTS_KIND_LABEL, type RightsKind } from '@/lib/confirmations';
 import { decryptSecret } from '@/lib/crypto';
 import { query } from '@/lib/db';
 import { readiness } from '@/lib/health';
@@ -12,6 +13,19 @@ import { LogoutButton, when } from '../dashboard/ui';
 export const dynamic = 'force-dynamic';
 
 type Count = { status: string; n: string };
+
+const STATUS_LABEL = {
+  connected: 'statusConnected',
+  disconnected: 'statusDisconnected',
+  uninstalled: 'statusUninstalled',
+  pending: 'statusPending',
+  running: 'statusRunning',
+  sending: 'statusSending',
+  done: 'statusDone',
+  sent: 'statusSent',
+  failed: 'statusFailed',
+} as const;
+const WS_LABEL = { client: 'wsClient', brand: 'wsBrand', location: 'wsLocation' } as const;
 
 // Administration agence : état de production, code de vérification du webhook,
 // espaces et rattachements, files de travaux et de courriels, demandes Loi 25.
@@ -31,7 +45,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
       `SELECT kind, merchant_id, last_error, updated_at FROM jobs WHERE status = 'failed' ORDER BY updated_at DESC LIMIT 5`,
     ),
     query<Count>('SELECT status, count(*) AS n FROM mail_outbox GROUP BY status ORDER BY status'),
-    query<{ request_id: string; kind: string; lang: string; verified_at: Date }>(
+    query<{ request_id: string; kind: RightsKind; lang: string; verified_at: Date }>(
       `SELECT request_id, kind, lang, verified_at FROM privacy_verifications WHERE verified_at IS NOT NULL ORDER BY verified_at DESC LIMIT 20`,
     ),
     query<{ confirmed: string; pending: string; withdrawn: string }>(
@@ -48,6 +62,8 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
   }
   const tz = 'America/Toronto';
   const wsName = new Map(workspaces.rows.map((w) => [w.id, w.name]));
+  const status = (v: string) => (v in STATUS_LABEL ? d[STATUS_LABEL[v as keyof typeof STATUS_LABEL]] : v);
+  const wsKind = (v: string) => (v in WS_LABEL ? d[WS_LABEL[v as keyof typeof WS_LABEL]] : v);
   return (
     <main className="wrap">
       <div className="row" style={{ justifyContent: 'space-between' }}>
@@ -60,12 +76,12 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
         </div>
       </div>
       {sp.saved && <p className="notice">OK</p>}
-      {sp.error && <p className="notice bad">Erreur / Error</p>}
+      {sp.error && <p className="notice bad">{d.adminError}</p>}
 
       <section className="card">
         <h2>Production</h2>
         <p>
-          Release : <code>{releaseId()}</code> · {health.ready ? 'ready' : 'not_ready'}
+          {d.adminRelease} : <code>{releaseId()}</code> · {health.ready ? d.adminReady : d.adminNotReady}
         </p>
         <ul>
           {Object.entries(health.checks).map(([k, v]) => (
@@ -77,28 +93,28 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
       </section>
 
       <section className="card" style={{ marginTop: 16 }}>
-        <h2>Webhook Clover — code de vérification</h2>
+        <h2>{d.adminWebhookTitle}</h2>
         {code ? (
           <p>
             <code style={{ fontSize: '1.1rem' }}>{code}</code> <span className="muted">({when(verif.rows[0].received_at, lang, tz)})</span>
           </p>
         ) : (
-          <p className="muted">Aucun code reçu. Enregistrer l’URL du webhook au Developer Dashboard, puis « Send Verification Code ».</p>
+          <p className="muted">{d.adminNoCode}</p>
         )}
       </section>
 
       <section style={{ marginTop: 16 }}>
-        <h2>Établissements Clover</h2>
+        <h2>{d.adminMerchants}</h2>
         <div className="scroll">
-          <table className="table">
+          <table className="table stack">
             <thead>
               <tr>
-                <th>Établissement</th>
-                <th>Statut</th>
+                <th>{d.merchant}</th>
+                <th>{d.adminStatus}</th>
                 <th>{d.plan}</th>
                 <th>{d.lastSync}</th>
                 <th>{d.alerts}</th>
-                <th>Espace</th>
+                <th>{d.adminWorkspace}</th>
               </tr>
             </thead>
             <tbody>
@@ -108,18 +124,18 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
                     <a href={`/dashboard/${m.merchant_id}`}>{m.name ?? m.merchant_id}</a>
                     <div className="muted">{m.merchant_id}</div>
                   </td>
-                  <td>{m.status}</td>
-                  <td>{m.plan_name ?? '—'}</td>
-                  <td>
+                  <td data-label={d.adminStatus}>{status(m.status)}</td>
+                  <td data-label={d.plan}>{m.plan_name ?? '—'}</td>
+                  <td data-label={d.lastSync}>
                     {when(m.last_sync_at, lang, m.timezone)}
                     {m.last_sync_error && <div className="muted">{m.last_sync_error}</div>}
                   </td>
-                  <td>{merchantAlerts(m).map((k) => d[k]).join(' · ') || '—'}</td>
-                  <td>
+                  <td data-label={d.alerts}>{merchantAlerts(m).map((k) => d[k]).join(' · ') || '—'}</td>
+                  <td data-label={d.adminWorkspace}>
                     <form method="post" action="/api/admin/workspaces" className="row">
                       <input type="hidden" name="action" value="link" />
                       <input type="hidden" name="merchantId" value={m.merchant_id} />
-                      <select name="workspaceId" defaultValue={m.workspace_id ?? ''} aria-label="Espace">
+                      <select name="workspaceId" defaultValue={m.workspace_id ?? ''} aria-label={d.adminWorkspace}>
                         <option value="">—</option>
                         {workspaces.rows.map((w) => (
                           <option key={w.id} value={w.id}>
@@ -141,23 +157,23 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
       </section>
 
       <section className="card" style={{ marginTop: 16 }}>
-        <h2>Espaces clients / marques</h2>
+        <h2>{d.adminWorkspaces}</h2>
         <ul>
           {workspaces.rows.map((w) => (
             <li key={w.id}>
-              {w.name} <span className="muted">({w.kind}{w.parent_id ? ` · ${wsName.get(w.parent_id) ?? ''}` : ''})</span>
+              {w.name} <span className="muted">({wsKind(w.kind)}{w.parent_id ? ` · ${wsName.get(w.parent_id) ?? ''}` : ''})</span>
             </li>
           ))}
         </ul>
         <form method="post" action="/api/admin/workspaces" className="row">
           <input type="hidden" name="action" value="create" />
-          <input type="text" name="name" required maxLength={160} placeholder="Nom" aria-label="Nom" />
-          <select name="kind" defaultValue="client" aria-label="Type">
-            <option value="client">client</option>
-            <option value="brand">brand</option>
-            <option value="location">location</option>
+          <input type="text" name="name" required maxLength={160} placeholder={d.adminName} aria-label={d.adminName} />
+          <select name="kind" defaultValue="client" aria-label={d.adminType}>
+            <option value="client">{d.wsClient}</option>
+            <option value="brand">{d.wsBrand}</option>
+            <option value="location">{d.wsLocation}</option>
           </select>
-          <select name="parentId" defaultValue="" aria-label="Parent">
+          <select name="parentId" defaultValue="" aria-label={d.adminParent}>
             <option value="">—</option>
             {workspaces.rows.map((w) => (
               <option key={w.id} value={w.id}>
@@ -173,11 +189,11 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
 
       <div className="grid" style={{ marginTop: 16 }}>
         <section className="card">
-          <h2>Travaux</h2>
+          <h2>{d.adminJobs}</h2>
           <ul>
             {jobs.rows.map((r) => (
               <li key={r.status}>
-                {r.status} : {r.n}
+                {status(r.status)} : {r.n}
               </li>
             ))}
           </ul>
@@ -188,25 +204,26 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
           ))}
         </section>
         <section className="card">
-          <h2>Courriels (SMTP)</h2>
+          <h2>{d.adminMails}</h2>
           <ul>
             {mails.rows.map((r) => (
               <li key={r.status}>
-                {r.status} : {r.n}
+                {status(r.status)} : {r.n}
               </li>
             ))}
           </ul>
-          <h3>Inscriptions</h3>
+          <h3>{d.adminSignups}</h3>
           <p>
-            confirmées {subs.rows[0]?.confirmed ?? 0} · en attente {subs.rows[0]?.pending ?? 0} · retirées {subs.rows[0]?.withdrawn ?? 0}
+            {d.adminConfirmed} {subs.rows[0]?.confirmed ?? 0} · {d.adminPending} {subs.rows[0]?.pending ?? 0} · {d.adminWithdrawn}{' '}
+            {subs.rows[0]?.withdrawn ?? 0}
           </p>
         </section>
         <section className="card">
-          <h2>Demandes Loi 25 vérifiées</h2>
+          <h2>{d.adminPrivacy}</h2>
           <ul>
             {privacy.rows.map((r) => (
               <li key={r.request_id}>
-                {r.kind} · {r.lang} · {when(r.verified_at, lang, tz)} <div className="muted">{r.request_id}</div>
+                {d[RIGHTS_KIND_LABEL[r.kind]]} · {r.lang.toUpperCase()} · {when(r.verified_at, lang, tz)} <div className="muted">{r.request_id}</div>
               </li>
             ))}
           </ul>

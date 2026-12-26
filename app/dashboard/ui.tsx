@@ -1,4 +1,4 @@
-import { money, t, type Dict, type Lang } from '@/lib/i18n';
+import { money, percent, t, type Dict, type Lang } from '@/lib/i18n';
 import { merchantAlerts, type MerchantRow } from '@/lib/metrics';
 
 export function LogoutButton({ d }: { d: Dict }) {
@@ -21,13 +21,11 @@ export function when(date: Date | null, lang: Lang, tz: string): string {
   }
 }
 
-export function Change({ value, d }: { value: number | null; d: Dict }) {
+export function Change({ value, d, lang }: { value: number | null; d: Dict; lang: Lang }) {
   if (value === null) return <span className="muted">— {d.vsPrevious}</span>;
-  const sign = value > 0 ? '+' : '';
   return (
-    <span style={{ color: value >= 0 ? 'var(--accent)' : 'var(--bad)' }}>
-      {sign}
-      {value} % <span className="muted">{d.vsPrevious}</span>
+    <span style={{ color: value >= 0 ? 'var(--ok)' : 'var(--bad)' }}>
+      {percent(value, lang)} <span className="muted">{d.vsPrevious}</span>
     </span>
   );
 }
