@@ -25,10 +25,10 @@ Merchant R · Inventory R · Orders R · Payments R (tout en lecture)
 
 ## Structure
 
-- `app/` — page d'attente FR/EN/ES et routes API (`api/clover/connect/*` OAuth v2, `api/clover/webhooks`, `api/health`, inscription, droits). Les écrans (tableau de bord, admin, droits Loi 25) attendent l'approbation visuelle (commit `253fecd`)
+- `app/` — écrans FR/EN/ES (accueil et forfaits, portefeuille, tableau de bord, admin, droits Loi 25, pages à bouton des liens de courriel) et routes API (`api/clover/connect/*` OAuth v2, `api/clover/webhooks`, `api/health`, inscription, droits)
 - `lib/` — Clover (OAuth, synchro en lecture seule), chiffrement AES-256-GCM, sessions, file de travail PostgreSQL, outbox SMTP, métriques
 - `db/migrations/` — schéma PostgreSQL 16 (001 droits Loi 25 avec RLS, 002 Clover, 003 outbox SMTP), appliqué par `scripts/migrate.mjs`
-- `tests/` — unitaires et PostgreSQL (`npm test`), navigateur (`tests/privacy.spec.mjs`), RLS (`tests/privacy-rls.sql`)
+- `tests/` — unitaires et PostgreSQL (`npm test`), navigateur (`tests/privacy.spec.mjs`, `tests/confirm.spec.mjs`), RLS (`tests/privacy-rls.sql`)
 - `Dockerfile` — image de production (migrations au démarrage, utilisateur non root)
 - `config/app.config.json` — identité de l'app, paliers, variables
 - `DEPLOY.md` — étapes exactes restantes pour la mise en ligne (Coolify, Clover, SMTP) et vérification
