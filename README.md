@@ -25,7 +25,7 @@ Merchant R · Inventory R · Orders R · Payments R (tout en lecture)
 
 ## Structure
 
-- `app/` — pages FR/EN/ES (accueil, tableau de bord, portefeuille, admin, droits Loi 25) et routes API (`api/clover/connect/*` OAuth v2, `api/clover/webhooks`, `api/health`, inscription, droits)
+- `app/` — page d'attente FR/EN/ES et routes API (`api/clover/connect/*` OAuth v2, `api/clover/webhooks`, `api/health`, inscription, droits). Les écrans (tableau de bord, admin, droits Loi 25) attendent l'approbation visuelle (commit `253fecd`)
 - `lib/` — Clover (OAuth, synchro en lecture seule), chiffrement AES-256-GCM, sessions, file de travail PostgreSQL, outbox SMTP, métriques
 - `db/migrations/` — schéma PostgreSQL 16 (001 droits Loi 25 avec RLS, 002 Clover, 003 outbox SMTP), appliqué par `scripts/migrate.mjs`
 - `tests/` — unitaires et PostgreSQL (`npm test`), navigateur (`tests/privacy.spec.mjs`), RLS (`tests/privacy-rls.sql`)

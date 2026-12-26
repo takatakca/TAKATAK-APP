@@ -94,3 +94,10 @@ STATUT | agent: Taktak @ Claude Code (cloud, session https://claude.ai/code/sess
 - Aucune fusion, aucun déploiement, aucun courriel, aucun achat, aucun reset.
 
 — signé : Taktak (Claude) · 2026-12-16 04:20 EST
+
+## 2026-12-25 20:59 EST — PR #5 · socle serveur (ÉCRAN 1, Lot A)
+STATUT | agent: Claude Code (ÉCRAN 1, agent TAKATAK-APP) | takatakca/TAKATAK-APP · `claude/loving-faraday-pwv6sh` → PR #5 | socle serveur repris de `claude/charming-pascal-q0yl7n` (sans l'interface `253fecd`), 5 correctifs et 8 tests | prochaine étape : fusion par le coordinateur après CI verte ; interface `253fecd` après approbation visuelle de Matt.
+- Local : typecheck, migrations, RLS 001, `npm test` 62/62, build, navigateur 2/2, audit 0.
+- Aucune fusion, aucun déploiement, aucun courriel, aucun paiement, aucun changement de compte.
+
+— signé : Claude Code (ÉCRAN 1, agent TAKATAK-APP) · 2026-12-25 20:59 EST
