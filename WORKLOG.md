@@ -101,3 +101,11 @@ STATUT | agent: Claude Code (ÉCRAN 1, agent TAKATAK-APP) | takatakca/TAKATAK-AP
 - Aucune fusion, aucun déploiement, aucun courriel, aucun paiement, aucun changement de compte.
 
 — signé : Claude Code (ÉCRAN 1, agent TAKATAK-APP) · 2026-12-25 20:59 EST
+
+## 2026-12-26 03:20 EST — PR #6 · interface (Lot A, relève)
+STATUT | agent: Claude Code (Lot A, successeur TAKATAK-APP) | takatakca/TAKATAK-APP · `claude/loving-faraday-pwv6sh` → PR #6 (brouillon) | `cherry-pick -x 253fecd` sur `main` a3e324b ; liens de courriel en GET sans effet + bouton POST ; bleu TAKATAK ; mobile et libellés corrigés | prochaine étape : approbation visuelle du propriétaire et décision de prix ; ne pas fusionner ni déployer avant.
+- Local : typecheck, migrations, RLS 001, `npm test` 67/67 (PostgreSQL 16), build, navigateur 4/4.
+- Prix inchangés : code, config et README 50/100/150 $ CA ; `docs/listing/PACKAGE.md` propose 49 $ (non approuvé) — à trancher.
+- Aucune fusion, aucun déploiement, aucun courriel, aucun paiement, aucun changement de compte.
+
+— signé : Claude Code (Lot A, session https://claude.ai/code/session_01D1L2BsLto9GWqGeFPCto7t) · 2026-12-26 03:20 EST

@@ -1,6 +1,6 @@
 # DEPLOY — TAKATAK (`F4TMP23FM7K5M`)
 
-**État au 2026-12-25 :** le serveur est proposé dans la PR #5 (`claude/loving-faraday-pwv6sh`), non déployée. Les écrans `/admin`, `/dashboard` et `/privacy` sont dans le commit `253fecd` (branche `claude/charming-pascal-q0yl7n`), en attente d'approbation visuelle : **ne pas déployer sans eux**.
+**État au 2026-12-26 :** le serveur est dans `main` (PR #5, `a3e324b`). L'interface est dans la PR #6 (brouillon, `claude/loving-faraday-pwv6sh`), en attente d'approbation visuelle : **ne pas déployer sans elle**. Rien n'est déployé.
 **Rien n'est LIVE** tant que les étapes 1 à 6 ne sont pas faites et que `GET {APP_BASE_URL}/api/health` ne répond pas **200** avec tous les contrôles à `true`.
 Aucun secret ici : les noms de variables sont dans `.env.example`, les valeurs vont dans Coolify.
 
@@ -11,7 +11,7 @@ Aucun secret ici : les noms de variables sont dans `.env.example`, les valeurs v
 - Une fois choisie : `APP_BASE_URL=https://app.takatak.ca` (https obligatoire, sans `/` final).
 
 ### 2. Fusion et branche à déployer
-- Fusionner la PR #5 (serveur), puis l'interface `253fecd` après approbation visuelle.
+- Après approbation visuelle, fusionner la PR #6 (interface).
 - Ou déployer d'abord la branche de travail en préproduction.
 
 ### 3. Coolify — base de données
@@ -55,13 +55,14 @@ curl -s https://app.takatak.ca/api/health
 Résultat attendu : HTTP 200, `"status":"ready"`, la `release` égale au commit déployé, et `database`, `migrations`, `encryption_key`, `session_secret`, `clover`, `webhook_auth`, `smtp`, `admin` et `worker` tous à `true`.
 
 - `GET /api/health/live` doit répondre 200 (vivacité seulement).
-- Avec l'interface `253fecd` : page d'accueil FR/EN/ES, politique Loi 25 et formulaire de droits (`/` et `/privacy`).
+- Avec l'interface : page d'accueil FR/EN/ES, politique Loi 25 et formulaire de droits (`/` et `/privacy`).
+- Liens des courriels : ouvrir le lien affiche un bouton ; rien n'est confirmé ni retiré avant le clic.
 - Avec l'interface : bouton « Connecter Clover ». Le tableau de bord n'affiche que des données lues en lecture seule.
 - Ne pas installer l'app sur un marchand réel sans le oui explicite de Matt.
 
 ## Déjà vérifié par les agents (preuves)
 
-- Tests unitaires et PostgreSQL 16 : `npm test`, 62/62 en local (2026-12-25) et CI « Tests » sur la PR #5.
+- Tests unitaires et PostgreSQL 16 : `npm test`, 67/67 en local (2026-12-26, PR #6) ; navigateur 4/4.
 - RLS Loi 25 : `tests/privacy-rls.sql` passe après les migrations 001 → 003.
 - Image Docker : sans configuration, `/api/health/live` répond 200, `/api/health` répond 503 et le processus tourne sous l'utilisateur 1001 (non root). Avec PostgreSQL 16 et des valeurs factices, `/api/health` répond 200, les 3 migrations s'appliquent une seule fois et le redémarrage n'en réapplique aucune. Ces contrôles sont rejoués par la CI « Docker ».
 

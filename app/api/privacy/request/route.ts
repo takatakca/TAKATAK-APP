@@ -13,7 +13,7 @@ const KINDS = new Set(['access', 'rectification', 'deletion', 'withdrawal', 'por
 const PRIVACY_TENANT = 'takatak';
 
 // Demande Loi 25 : d'abord la vérification de l'adresse ; l'inscription au registre
-// (privacy_requests, RLS) se fait au clic du lien (/api/privacy/verify).
+// (privacy_requests, RLS) se fait au bouton de la page du lien (POST /api/privacy/verify).
 export async function POST(req: NextRequest) {
   if (!sameOrigin(req)) return NextResponse.json({ ok: false }, { status: 403 });
   if (!dbConfigured() || !smtpConfigured()) return NextResponse.json({ ok: false, error: 'unavailable' }, { status: 503 });
