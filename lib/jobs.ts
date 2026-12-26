@@ -4,7 +4,7 @@ import { dbConfigured, query } from '@/lib/db';
 import { CloverReader } from '@/lib/clover/api';
 import { fullSync, retentionPurge, syncEvent } from '@/lib/clover/sync';
 import { MerchantNeedsReconnect } from '@/lib/clover/tokens';
-import { drainMail } from '@/lib/mail';
+import { drainMail, requeueStaleMail } from '@/lib/mail';
 import type { CloverEvent } from '@/lib/clover/webhook';
 
 export type JobKind = 'full_sync' | 'object_sync' | 'retention_purge';
@@ -77,6 +77,7 @@ export async function schedule(): Promise<void> {
   await enqueue('retention_purge', null, {}, `retention_purge:${new Date().toISOString().slice(0, 10)}`);
   // Travaux bloqués en « running » (conteneur redémarré) : remis en file après 15 min.
   await query(`UPDATE jobs SET status = 'pending', updated_at = now() WHERE status = 'running' AND updated_at < now() - interval '15 minutes'`);
+  await requeueStaleMail();
 }
 
 const g = globalThis as unknown as { __takatakWorker?: boolean };

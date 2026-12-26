@@ -45,6 +45,15 @@ export async function queueMail(kind: string, mail: Mail, client?: Pick<pg.PoolC
 
 type OutboxRow = { id: string; payload_enc: string; attempts: number };
 
+/** Envois restés « sending » (conteneur arrêté en plein envoi) : remis en file après 15 min. */
+export async function requeueStaleMail(): Promise<void> {
+  await query(
+    `UPDATE mail_outbox SET status = CASE WHEN attempts >= $1 THEN 'failed' ELSE 'pending' END, updated_at = now()
+     WHERE status = 'sending' AND updated_at < now() - interval '15 minutes'`,
+    [MAX_ATTEMPTS],
+  );
+}
+
 /** Envoie jusqu'à `limit` courriels dus. Retourne le nombre traité. */
 export async function drainMail(limit = 10, sender?: MailSender): Promise<number> {
   if (!smtpConfigured() && !sender) return 0;

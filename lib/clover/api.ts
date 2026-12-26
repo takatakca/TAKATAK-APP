@@ -13,6 +13,14 @@ export class CloverApiError extends Error {
 export type TokenProvider = (opts?: { force?: boolean }) => Promise<string>;
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const MAX_RETRY_WAIT_MS = 60_000;
+
+/** Attente avant un nouvel essai : Retry-After sinon recul exponentiel, jamais plus d'une minute. */
+export function retryDelayMs(retryAfter: string | null, attempt: number): number {
+  const seconds = Number(retryAfter);
+  const wait = Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : 500 * 2 ** attempt;
+  return Math.min(wait, MAX_RETRY_WAIT_MS);
+}
 
 export function buildUrl(path: string, params: Record<string, string | number | string[] | undefined> = {}): string {
   const url = new URL(`${cloverConfig.apiBase}${path}`);
@@ -47,8 +55,7 @@ export class CloverReader {
         continue;
       }
       if ((res.status === 429 || res.status >= 500) && attempt < this.maxRetries) {
-        const retryAfter = Number(res.headers.get('retry-after'));
-        await sleep(Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : 500 * 2 ** attempt);
+        await sleep(retryDelayMs(res.headers.get('retry-after'), attempt));
         continue;
       }
       throw new CloverApiError(`Clover GET ${path} → HTTP ${res.status}`, res.status);

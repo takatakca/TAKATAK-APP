@@ -3,6 +3,7 @@ import { cloverConfig } from '@/lib/clover/config';
 import { parseWebhook, webhookAuthorized } from '@/lib/clover/webhook';
 import { encryptionConfigured, encryptSecret } from '@/lib/crypto';
 import { dbConfigured, query } from '@/lib/db';
+import { readText } from '@/lib/forms';
 import { clientKey, rateLimited } from '@/lib/http';
 import { enqueue } from '@/lib/jobs';
 
@@ -18,8 +19,8 @@ const MAX_BODY = 1_000_000;
 //     (file PostgreSQL) et la réponse part tout de suite.
 export async function POST(req: NextRequest) {
   if (!dbConfigured() || !encryptionConfigured()) return NextResponse.json({ ok: false }, { status: 503 });
-  const raw = await req.text();
-  if (raw.length > MAX_BODY) return NextResponse.json({ ok: false }, { status: 413 });
+  const raw = await readText(req, MAX_BODY);
+  if (raw === null) return NextResponse.json({ ok: false }, { status: 413 });
   let body: unknown;
   try {
     body = JSON.parse(raw);
@@ -57,7 +58,8 @@ export async function POST(req: NextRequest) {
       [e.merchantId, e.objectId, e.type, e.ts],
     );
     if (!ins.rowCount || !known.has(e.merchantId)) continue;
-    await enqueue('object_sync', e.merchantId, e, `object_sync:${e.merchantId}:${e.objectId}:${e.type}`);
+    // ts dans la clé : un changement reçu pendant la relecture précédente garde son propre travail.
+    await enqueue('object_sync', e.merchantId, e, `object_sync:${e.merchantId}:${e.objectId}:${e.type}:${e.ts}`);
     queued++;
   }
   return NextResponse.json({ ok: true, received: parsed.events.length, queued });
