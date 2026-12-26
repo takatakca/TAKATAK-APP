@@ -1,0 +1,76 @@
+name: Docker
+# Image de production (Dockerfile) : construction, démarrage sans configuration
+# (vivacité 200, santé 503, utilisateur non root), puis avec PostgreSQL 16 et des
+# valeurs factices générées pour la CI (santé 200, migrations idempotentes au redémarrage).
+# Aucun secret réel : toutes les valeurs sont créées à la volée et jetées.
+on:
+  pull_request:
+  push:
+    branches:
+      - 'claude/**'
+permissions:
+  contents: read
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: takatak_docker
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U postgres -d takatak_docker" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Construire l'image
+        run: docker build --build-arg SOURCE_COMMIT="${GITHUB_SHA::7}" -t takatak-app:ci .
+      - name: Sans configuration — vivacité 200, santé 503, version publiée, non root
+        run: |
+          docker run -d --name tk-noenv --network host -e PORT=3100 takatak-app:ci
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:3100/api/health/live >/dev/null 2>&1 && break; sleep 1; done
+          curl -fsS -D /tmp/live.h http://127.0.0.1:3100/api/health/live; echo
+          grep -i "x-takatak-release: ${GITHUB_SHA::7}" /tmp/live.h
+          code=$(curl -s -o /tmp/health.json -w '%{http_code}' http://127.0.0.1:3100/api/health)
+          cat /tmp/health.json; echo
+          test "$code" = 503
+          curl -fsS -o /dev/null http://127.0.0.1:3100/
+          test "$(docker exec tk-noenv id -u)" = 1001
+          docker rm -f tk-noenv
+      - name: Avec PostgreSQL 16 et valeurs factices CI — santé 200, migrations idempotentes
+        run: |
+          {
+            echo "DATABASE_URL=postgres://postgres:ci-only@127.0.0.1:5432/takatak_docker"
+            echo "TOKEN_ENCRYPTION_KEY=$(openssl rand -base64 32)"
+            echo "SESSION_SECRET=$(openssl rand -hex 32)"
+            echo "APP_BASE_URL=https://takatak-app.test.invalid"
+            echo "CLOVER_CLIENT_SECRET=ci-only-not-a-real-secret"
+            echo "CLOVER_WEBHOOK_AUTH=ci-only-webhook-auth"
+            echo "SMTP_HOST=127.0.0.1"
+            echo "SMTP_PORT=2525"
+            echo "SMTP_FROM=ci-only@takatak-app.test.invalid"
+            echo "ADMIN_EMAIL=admin@takatak-app.test.invalid"
+            echo "ADMIN_PASSWORD_HASH=$(node scripts/hash-password.mjs "ci-only-$(openssl rand -hex 8)")"
+            echo "PORT=3101"
+          } > "$RUNNER_TEMP/ci.env"
+          docker run -d --name tk-full --network host --env-file "$RUNNER_TEMP/ci.env" takatak-app:ci
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:3101/api/health/live >/dev/null 2>&1 && break; sleep 1; done
+          for i in $(seq 1 30); do code=$(curl -s -o /tmp/health.json -w '%{http_code}' http://127.0.0.1:3101/api/health); [ "$code" = 200 ] && break; sleep 1; done
+          cat /tmp/health.json; echo
+          test "$code" = 200
+          docker restart tk-full
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:3101/api/health/live >/dev/null 2>&1 && break; sleep 1; done
+          docker logs tk-full 2>&1 | grep '\[migrate\]'
+          test "$(docker logs tk-full 2>&1 | grep -c '\[migrate\] 00')" = 3
+          test "$(docker logs tk-full 2>&1 | grep -c '\[migrate\] à jour')" = 2
+          curl -fsS http://127.0.0.1:3101/api/health; echo
+      - name: Journaux en cas d'échec
+        if: failure()
+        run: |
+          docker logs tk-noenv 2>&1 | tail -40 || true
+          docker logs tk-full 2>&1 | tail -60 || true

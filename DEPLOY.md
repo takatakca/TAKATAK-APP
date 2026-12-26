@@ -1,26 +1,69 @@
 # DEPLOY — TAKATAK (`F4TMP23FM7K5M`)
 
-État : brouillon au portail développeur, scaffold de code déposé dans ce dépôt le 2026-10-28. Voici exactement ce qui reste, pour la vague portail (aucun secret ici — noms de variables seulement).
+**État au 2026-12-25 :** le serveur est proposé dans la PR #5 (`claude/loving-faraday-pwv6sh`), non déployée. Les écrans `/admin`, `/dashboard` et `/privacy` sont dans le commit `253fecd` (branche `claude/charming-pascal-q0yl7n`), en attente d'approbation visuelle : **ne pas déployer sans eux**.
+**Rien n'est LIVE** tant que les étapes 1 à 6 ne sont pas faites et que `GET {APP_BASE_URL}/api/health` ne répond pas **200** avec tous les contrôles à `true`.
+Aucun secret ici : les noms de variables sont dans `.env.example`, les valeurs vont dans Coolify.
 
-## 1. Developer Dashboard (portail développeur Clover, compte 9KJ25ATT15TTW)
+## Étapes réservées à Matt (dans l'ordre)
 
-- [ ] Ouvrir l'app `F4TMP23FM7K5M` → vérifier nom, pays (Canada), type d'app.
-- [ ] **Permissions** à demander : Merchant R · Inventory R · Orders R · Payments R (tout en lecture) (justifications dans `docs/listing/` quand un package existe).
-- [ ] **OAuth** : régler l'URL de redirection à `{APP_BASE_URL}/api/clover/connect/callback`.
-- [ ] **Webhooks** : régler l'URL à `{APP_BASE_URL}/api/clover/webhooks`, abonner les événements : A, M, O, I, P ; coller le `verificationCode` reçu au premier POST ; noter le code d'auth du webhook → variable `CLOVER_WEBHOOK_AUTH` (coffre/serveur, jamais ici).
-- [ ] **Facturation App Market** : créer les 3 plans d'abonnement — **Base 50 $/mois · Premium 100 $/mois · VIP 150 $/mois** (CAD) et y associer les fonctionnalités du README.
-- [ ] **Fiche marketplace** : téléverser description FR/EN + légaux depuis `docs/listing/` ; icône, couverture et captures (voir la liste de contrôle du package ; couvertures premium dans `~/workspace/clover-apps/assets-premium/` quand elles existent) ; vidéo de démo à tourner depuis le prototype.
+### 1. Adresse publique (décision)
+- Proposition : `app.takatak.ca`. Ce nom n'a aucun enregistrement DNS aujourd'hui. `takatak.ca` est servi par un autre dépôt (takatak-v1).
+- Une fois choisie : `APP_BASE_URL=https://app.takatak.ca` (https obligatoire, sans `/` final).
 
-## 2. Variables d'environnement (serveur de l'app — noms seulement)
+### 2. Fusion et branche à déployer
+- Fusionner la PR #5 (serveur), puis l'interface `253fecd` après approbation visuelle.
+- Ou déployer d'abord la branche de travail en préproduction.
 
-`CLOVER_APP_ID` (= `F4TMP23FM7K5M`) · `CLOVER_CLIENT_ID` · `CLOVER_CLIENT_SECRET` · `CLOVER_WEBHOOK_AUTH` · `CLOVER_API_BASE` · `APP_BASE_URL` · `DATABASE_URL`
+### 3. Coolify — base de données
+- Nouvelle ressource **PostgreSQL 16**, dans le même projet et sur le même serveur que l'app. MongoDB est interdit.
+- Copier l'URL de connexion interne dans `DATABASE_URL`.
+- Les migrations s'appliquent seules au démarrage du conteneur (`scripts/migrate.mjs`, verrou consultatif, idempotent).
 
-## 3. Test
+### 4. Coolify — application
+- Nouvelle ressource : dépôt GitHub `takatakca/TAKATAK-APP`, branche `main`, **Build Pack : Dockerfile** (à la racine), port **3000**.
+- Domaine : `https://app.takatak.ca`, avec un enregistrement DNS `A` vers l'adresse IP du serveur Coolify choisi.
+- Cocher **Include Source Commit in Build** : la version servie apparaît dans `/api/health` et l'en-tête `X-TAKATAK-Release`.
+- Health check Coolify : chemin `/api/health/live`.
+- Variables : toutes celles de la section « Obligatoires » de `.env.example`.
+  - `TOKEN_ENCRYPTION_KEY` : `openssl rand -base64 32`
+  - `SESSION_SECRET` : `openssl rand -hex 32`
+  - `ADMIN_PASSWORD_HASH` : `npm run hash-password -- '<mot de passe>'`, sur un poste de confiance
+  - Ne jamais réutiliser une clé d'une autre app TAKATAK.
+- Déployer.
 
-- [ ] Installer l'app sur le marchand de test et compléter le flux OAuth (connect/start → callback).
-- [ ] Déclencher un événement de chaque type abonné et vérifier la réception au webhook (200, en-tête X-Clover-Auth validé).
-- [ ] Suivre les instructions de test du package (`docs/listing/PACKAGE.md`) pour la revue Clover.
+### 5. Clover Developer Dashboard (app `F4TMP23FM7K5M`, compte 9KJ25ATT15TTW)
+- [ ] Permissions en lecture seule : Merchant R · Inventory R · Orders R · Payments R.
+- [ ] OAuth : URL de redirection `{APP_BASE_URL}/api/clover/connect/callback`. L'App Secret va dans `CLOVER_CLIENT_SECRET`.
+- [ ] Webhooks : URL `{APP_BASE_URL}/api/clover/webhooks`.
+  1. Clover envoie un code de vérification. Il s'affiche, chiffré au repos, dans `/admin` (connexion administrateur).
+  2. Coller ce code dans le portail.
+  3. Copier la valeur `X-Clover-Auth` dans `CLOVER_WEBHOOK_AUTH`, puis redéployer.
+  4. Abonner les événements A, M, O, I et P.
+- [ ] Facturation App Market : créer les 3 plans **Base 50 $/mois · Premium 100 $/mois · VIP 150 $/mois** (CAD), confirmés par Matt. `docs/listing/PACKAGE.md` propose 49 $ (non approuvé) : revérifier avant de créer les plans.
+- [ ] Fiche marketplace, légaux et captures : depuis `docs/listing/`. Les politiques sont des **brouillons** : approbation juridique requise.
 
-## 4. Soumission
+### 6. SMTP
+- Fournir un compte SMTP : hôte, port, utilisateur, mot de passe et expéditeur, dans les variables `SMTP_*`.
+- La file d'envoi est durable et chiffrée (`mail_outbox`). Elle reprend seule après une panne SMTP.
 
-- [ ] Soumettre pour révision seulement quand la fiche, les plans et les tests ci-dessus sont verts.
+## Vérification après déploiement (sans secret)
+
+```bash
+curl -s https://app.takatak.ca/api/health
+```
+
+Résultat attendu : HTTP 200, `"status":"ready"`, la `release` égale au commit déployé, et `database`, `migrations`, `encryption_key`, `session_secret`, `clover`, `webhook_auth`, `smtp`, `admin` et `worker` tous à `true`.
+
+- `GET /api/health/live` doit répondre 200 (vivacité seulement).
+- Avec l'interface `253fecd` : page d'accueil FR/EN/ES, politique Loi 25 et formulaire de droits (`/` et `/privacy`).
+- Avec l'interface : bouton « Connecter Clover ». Le tableau de bord n'affiche que des données lues en lecture seule.
+- Ne pas installer l'app sur un marchand réel sans le oui explicite de Matt.
+
+## Déjà vérifié par les agents (preuves)
+
+- Tests unitaires et PostgreSQL 16 : `npm test`, 62/62 en local (2026-12-25) et CI « Tests » sur la PR #5.
+- RLS Loi 25 : `tests/privacy-rls.sql` passe après les migrations 001 → 003.
+- Image Docker : sans configuration, `/api/health/live` répond 200, `/api/health` répond 503 et le processus tourne sous l'utilisateur 1001 (non root). Avec PostgreSQL 16 et des valeurs factices, `/api/health` répond 200, les 3 migrations s'appliquent une seule fois et le redémarrage n'en réapplique aucune. Ces contrôles sont rejoués par la CI « Docker ».
+
+## Soumission Clover
+- Soumettre pour révision seulement quand la fiche, les plans, l'installation sur le marchand de test et les tests ci-dessus sont verts, et après le oui explicite de Matt.

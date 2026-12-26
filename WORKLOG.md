@@ -75,3 +75,29 @@ Voir docs/AGENT_HANDOFF.md pour le diagnostic, les règles et le plan ordonné.
 2026-12-08 00:27 EST — GitHub/Drive relus. PR #541 commit 7fdc3d20 CI 47969744045 completed success. Membership logic extracted as pure fail-closed selector and bound to exact requested client; client membership DB query filters active membership AND active client. Added scripts/takatak-app-membership-tests.ts with active, suspended identity, unverified email, missing profile, disabled profile, wrong auth ID, zero/multiple membership and cross-client denial cases. Added npm script qa:takatak-app-membership and CI step. Commits: 0d1ba39, 64b300e, 484ff59, 77335fb, 8252a12, f6bb8011. PR #541 head f6bb8011, CI runs 47994485707/23991/40097/66889/85803 queued or running, not certified yet. Existing SMTP transport src/lib/auth/otp/smtp.ts is SMTP-only transport but no durable TAKATAK-APP outbox/retry worker found; no implementation yet. Sessions/revocation and product entitlements remain. No merge/deploy/production migration. No email.
 
 2026-12-08 02:07 EST — CI 47994485803 examinée via logs : échec TypeScript uniquement (3 appels tests manquaient requestedClientId; accountStatus nullable incompatible). Corrections commitées sur TAKATAK-V1 Auth PR #541 : 7084e7ec (tests tenant param), e56702e1 (type nullable, refus toujours fail-closed). Nouvelle tête PR #541 e56702e1; CI 48008106231 en cours, autres workflows associés en cours. Les tests spécifiques couvrent identité active, suspension, email non vérifié, profil absent/inactif, user ID incorrect, membership absente/multiple et client étranger. SMTP existant src/lib/auth/otp/smtp.ts inspecté : transport SMTP, pas de queue durable/retry TAKATAK-APP. Sessions persistantes révocables, autorisation produit, service SMTP queue, interfaces/Loi25/LIVE restent. Pas de merge/deploy/migration prod/email.
+
+## 2026-12-14 22:20 EST — AVANT · reprise socle Clover (Taktak @ Claude)
+STATUT | agent: Taktak @ Claude (claude.ai, session https://claude.ai/code/session_01YAyd8sYY4KcCLsCZEPiwwb) | takatakca/TAKATAK-APP · `claude/socle-live-2026-12-07` (a67d09e, par-dessus be836bd = tête PR #2, rien retiré) | état relu : PR #2 ouverte non fusionnée, be836bd CI verte ; le CLAIM du 2026-12-10 (`claude/charming-pascal-q0yl7n`) n'a poussé aucune branche ni note Drive — aucun événement GitHub depuis 2026-12-08 07:09 UTC ; je reprends. Étape en cours : schéma Clover par-dessus 001 (001 non touchée) → callback OAuth v2, webhook idempotent, tests PostgreSQL. Interdits respectés : aucun courriel, envoi externe, achat, reset, fusion, déploiement.
+
+— signé : Taktak · 2026-12-14
+
+## 2026-12-15 13:20 EST — AVANT · tests, CI, Docker, LIVE (Taktak @ Claude Code)
+STATUT | agent: Taktak @ Claude Code (cloud, session https://claude.ai/code/session_01YAyd8osiNURZUpT63jBsSa) | takatakca/TAKATAK-APP · `claude/charming-pascal-q0yl7n` (253fecd, par-dessus 2fde671, rien retiré) | état relu à 18:15 UTC : main 13c4cc3 inchangé; PR #2 brouillon, tête be836bd, CI verte; `claude/socle-live-2026-12-07` = 2fde671 sans nouveau commit; ma branche porte 4ad0686 (backend Clover) et 253fecd (interface FR/EN/ES). Aucune CI n'a encore tourné sur ma branche : le workflow ne visait que la branche codex et les PR. Étapes : tests d'intégration PostgreSQL 16, commit + push, CI étendue à `claude/**`, Dockerfile, docs de déploiement, vérification LIVE publique en lecture seule, notes APRÈS. Note Drive AVANT : https://docs.google.com/document/d/1HNg5YVrP8zYy9epleV68rWyfnT0IMXeeGBWrf0Vu76E/edit. Interdits : aucune fusion (consigne 13:10 EST), aucun déploiement, courriel, envoi externe, achat, upgrade, paiement ni reset.
+
+— signé : Taktak (Claude) · 2026-12-15 13:20 EST
+
+## 2026-12-16 04:20 EST — PENDANT · intégration tests, image Docker, CI (Taktak @ Claude Code)
+- Relu GitHub + Drive : la session 01YAyd8s a poussé `claude/tests-socle-2026-12-15` (760c161, 19 tests, CI Tests 49672550368 verte) par-dessus 253fecd. Intégré tel quel (fast-forward), rien refait ni retiré.
+- 7c749a3 : mes tests (unitaires 21 + intégration OAuth/synchro/webhook/outbox/inscription/Loi 25) + leurs 19 → `npm test` 54/54 en local (PostgreSQL 16.15), RLS 001 OK, tsc OK. CI Tests 49717237807 verte.
+- Dockerfile (Node 22, standalone, non root uid 1001, migrations au démarrage, HEALTHCHECK /api/health/live) + .dockerignore. Vérifié en local : sans variables, live 200 / health 503 / release 7c749a3; avec PostgreSQL 16 + valeurs factices, health 200 (9/9 contrôles), 3 migrations appliquées une fois, redémarrage = « à jour ».
+- CI : nouveau workflow Docker (mêmes contrôles), Build étendu aux branches `claude/**`. DEPLOY.md réécrit (étapes exactes réservées à Matt), .env.example complet (noms seulement), script `hash-password`.
+- Aucune fusion, aucun déploiement, aucun courriel, aucun achat, aucun reset.
+
+— signé : Taktak (Claude) · 2026-12-16 04:20 EST
+
+## 2026-12-25 20:59 EST — PR #5 · socle serveur (ÉCRAN 1, Lot A)
+STATUT | agent: Claude Code (ÉCRAN 1, agent TAKATAK-APP) | takatakca/TAKATAK-APP · `claude/loving-faraday-pwv6sh` → PR #5 | socle serveur repris de `claude/charming-pascal-q0yl7n` (sans l'interface `253fecd`), 5 correctifs et 8 tests | prochaine étape : fusion par le coordinateur après CI verte ; interface `253fecd` après approbation visuelle de Matt.
+- Local : typecheck, migrations, RLS 001, `npm test` 62/62, build, navigateur 2/2, audit 0.
+- Aucune fusion, aucun déploiement, aucun courriel, aucun paiement, aucun changement de compte.
+
+— signé : Claude Code (ÉCRAN 1, agent TAKATAK-APP) · 2026-12-25 20:59 EST

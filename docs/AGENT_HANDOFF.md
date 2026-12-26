@@ -1,5 +1,7 @@
 # TAKATAK-APP — relève technique
 
+> **2026-12-25 :** le socle serveur est dans la PR #5 (voir la dernière entrée de `WORKLOG.md` et `DEPLOY.md`). Le texte ci-dessous décrit l'état du 5 décembre.
+
 Date : 2026-12-05 (Montréal)  
 Agent : Taktak  
 Branche de travail : codex/takatak-app-live-audit-2026-12-05  

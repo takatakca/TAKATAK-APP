@@ -2,3 +2,10 @@ node_modules/
 .env
 .env.local
 *.log
+.next/
+out/
+tsconfig.tsbuildinfo
+test-results/
+playwright-report/
+coverage/
+next-env.d.ts
